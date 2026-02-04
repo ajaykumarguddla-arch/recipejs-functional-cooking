@@ -1,4 +1,7 @@
 // Recipe Data Array
+let currentFilter = "all";
+let currentSort = null;
+
 const recipes = [
   {
     id: 1,
@@ -88,6 +91,7 @@ const createRecipeCard = (recipe) => {
 };
 
 // Render Recipes Function
+
 const renderRecipes = (recipeList) => {
   const recipeHTML = recipeList
     .map(recipe => createRecipeCard(recipe))
@@ -97,4 +101,67 @@ const renderRecipes = (recipeList) => {
 };
 
 // Initial Render
-renderRecipes(recipes);
+
+// Filter Logic (PURE FUNCTION)
+const filterRecipes = (recipes, filter) => {
+  switch (filter) {
+    case "easy":
+      return recipes.filter(recipe => recipe.difficulty === "easy");
+
+    case "medium":
+      return recipes.filter(recipe => recipe.difficulty === "medium");
+
+    case "hard":
+      return recipes.filter(recipe => recipe.difficulty === "hard");
+
+    case "quick":
+      return recipes.filter(recipe => recipe.time < 30);
+
+    default:
+      return recipes;
+  }
+};
+// Sort Logic (PURE FUNCTION)
+const sortRecipes = (recipes, sortType) => {
+
+  const sorted = [...recipes]; // avoid mutation
+
+  if (sortType === "name") {
+    return sorted.sort((a, b) => a.title.localeCompare(b.title));
+  }
+
+  if (sortType === "time") {
+    return sorted.sort((a, b) => a.time - b.time);
+  }
+
+  return sorted;
+};
+// Central Display Update
+const updateDisplay = () => {
+
+  let updatedRecipes = filterRecipes(recipes, currentFilter);
+
+  updatedRecipes = sortRecipes(updatedRecipes, currentSort);
+
+  renderRecipes(updatedRecipes);
+};
+// Filter Buttons
+document.querySelectorAll(".filters button").forEach(button => {
+  button.addEventListener("click", () => {
+    currentFilter = button.dataset.filter;
+    updateDisplay();
+  });
+});
+
+// Sort Buttons
+document.querySelectorAll(".sorting button").forEach(button => {
+  button.addEventListener("click", () => {
+    currentSort = button.dataset.sort;
+    updateDisplay();
+  });
+});
+
+// Initial Load
+updateDisplay();
+
+

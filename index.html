@@ -14,9 +14,26 @@
   </header>
 
   <main>
-    <div id="recipe-container">
-      <!-- Recipe cards will be rendered here by JavaScript -->
+
+  <div class="controls">
+
+    <div class="filters">
+      <button data-filter="all">All Recipes</button>
+      <button data-filter="easy">Easy</button>
+      <button data-filter="medium">Medium</button>
+      <button data-filter="hard">Hard</button>
+      <button data-filter="quick">Quick (&lt; 30 min)</button>
     </div>
+
+    <div class="sorting">
+      <button data-sort="name">Sort Name A-Z</button>
+      <button data-sort="time">Sort Time (Fastest)</button>
+    </div>
+
+  </div>
+
+  <div id="recipe-container">
+
   </main>
 
   <script src="app.js"></script>
