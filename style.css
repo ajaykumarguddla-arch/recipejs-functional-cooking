@@ -124,4 +124,28 @@ button {
 button:hover {
   background: #5648c7;
 }
+/* Expandable Sections */
+
+.recipe-details {
+  margin-top: 10px;
+  display: none;
+}
+
+.recipe-details ul {
+  padding-left: 20px;
+}
+
+.toggle-btn {
+  margin-top: 10px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  border: none;
+  cursor: pointer;
+  background: #764ba2;
+  color: white;
+}
+
+.toggle-btn:hover {
+  background: #5a3c8c;
+}
 

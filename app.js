@@ -1,3 +1,4 @@
+(() => {
 // Recipe Data Array
 let currentFilter = "all";
 let currentSort = null;
@@ -9,7 +10,20 @@ const recipes = [
     time: 25,
     difficulty: "easy",
     description: "Quick and tasty vegetable pasta.",
-    category: "pasta"
+    category: "pasta",
+
+    steps: [
+  "Boil water",
+  "Add pasta",
+  {
+    step: "Prepare sauce",
+    substeps: ["Chop vegetables", "Cook vegetables", "Add spices"]
+  },
+  "Mix pasta with sauce"
+],
+
+ingredients: ["Pasta", "Tomato", "Garlic", "Vegetables"]
+
   },
   {
     id: 2,
@@ -41,7 +55,20 @@ const recipes = [
     time: 90,
     difficulty: "hard",
     description: "Traditional layered rice dish.",
-    category: "rice"
+    category: "rice",
+
+    steps: [
+  "Wash rice",
+  {
+    step: "Cook chicken",
+    substeps: ["Marinate chicken", "Fry onions", "Add spices"]
+  },
+  "Layer rice and chicken",
+  "Dum cooking"
+],
+
+ingredients: ["Rice", "Chicken", "Spices", "Onions"]
+
   },
   {
     id: 6,
@@ -86,9 +113,50 @@ const createRecipeCard = (recipe) => {
       </div>
 
       <p>${recipe.description}</p>
+
+      <button class="toggle-btn" data-action="steps">
+        Show Steps
+      </button>
+
+      <button class="toggle-btn" data-action="ingredients">
+        Show Ingredients
+      </button>
+
+      <div class="recipe-details steps">
+        <ul>
+          ${renderSteps(recipe.steps || [])}
+        </ul>
+      </div>
+
+      <div class="recipe-details ingredients">
+        <ul>
+          ${(recipe.ingredients || []).map(i => `<li>${i}</li>`).join("")}
+        </ul>
+      </div>
+
     </div>
   `;
 };
+const renderSteps = (steps) => {
+
+  return steps.map(step => {
+
+    if (typeof step === "string") {
+      return `<li>${step}</li>`;
+    }
+
+    return `
+      <li>
+        ${step.step}
+        <ul>
+          ${renderSteps(step.substeps)}
+        </ul>
+      </li>
+    `;
+
+  }).join("");
+};
+
 
 // Render Recipes Function
 
@@ -163,5 +231,19 @@ document.querySelectorAll(".sorting button").forEach(button => {
 
 // Initial Load
 updateDisplay();
+document.addEventListener("click", (e) => {
+
+  if (!e.target.classList.contains("toggle-btn")) return;
+
+  const card = e.target.closest(".recipe-card");
+  const action = e.target.dataset.action;
+
+  const section = card.querySelector(`.${action}`);
+
+  section.style.display =
+    section.style.display === "block" ? "none" : "block";
+});
+})();
+
 
 
