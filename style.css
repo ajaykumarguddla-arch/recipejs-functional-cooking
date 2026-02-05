@@ -148,4 +148,15 @@ button:hover {
 .toggle-btn:hover {
   background: #5a3c8c;
 }
+#search-input {
+  padding: 8px;
+  width: 250px;
+  margin-bottom: 10px;
+}
+
+.favorite {
+  color: red;
+  font-size: 20px;
+  cursor: pointer;
+}
 

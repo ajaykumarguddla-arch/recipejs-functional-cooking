@@ -1,249 +1,256 @@
 (() => {
-// Recipe Data Array
+
+/* ================= STATE ================= */
 let currentFilter = "all";
 let currentSort = null;
+let searchQuery = "";
+let showFavoritesOnly = false;
+
+let favorites =
+  JSON.parse(localStorage.getItem("favorites")) || [];
+
+/* ================= DOM ================= */
+const container = document.querySelector("#recipe-container");
+const counter = document.querySelector("#recipe-counter");
+
+/* ================= HELPERS ================= */
+
+// Debounce
+const debounce = (fn, delay) => {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), delay);
+  };
+};
+
+// Recursive step renderer
+const renderSteps = (steps) =>
+  steps.map(step =>
+    typeof step === "string"
+      ? `<li>${step}</li>`
+      : `<li>${step.step}<ul>${renderSteps(step.substeps)}</ul></li>`
+  ).join("");
+
+/* ================= DATA ================= */
 
 const recipes = [
-  {
-    id: 1,
-    title: "Veg Pasta",
-    time: 25,
-    difficulty: "easy",
-    description: "Quick and tasty vegetable pasta.",
-    category: "pasta",
-
-    steps: [
-  "Boil water",
-  "Add pasta",
-  {
-    step: "Prepare sauce",
-    substeps: ["Chop vegetables", "Cook vegetables", "Add spices"]
-  },
-  "Mix pasta with sauce"
+{
+id:1,title:"Veg Pasta",time:25,difficulty:"easy",
+description:"Quick pasta",category:"pasta",
+steps:[
+"Boil water",
+{step:"Make sauce",substeps:["Chop","Cook veggies"]},
+"Mix pasta"
 ],
+ingredients:["Pasta","Tomato","Garlic"]
+},
 
-ingredients: ["Pasta", "Tomato", "Garlic", "Vegetables"]
+{
+id:2,title:"Chicken Curry",time:60,difficulty:"medium",
+description:"Spicy curry",category:"curry",
+steps:["Cook chicken","Add spices"],
+ingredients:["Chicken","Masala"]
+},
 
-  },
-  {
-    id: 2,
-    title: "Chicken Curry",
-    time: 60,
-    difficulty: "medium",
-    description: "Spicy Indian style chicken curry.",
-    category: "curry"
-  },
-  {
-    id: 3,
-    title: "Fruit Salad",
-    time: 15,
-    difficulty: "easy",
-    description: "Healthy and refreshing fruit mix.",
-    category: "salad"
-  },
-  {
-    id: 4,
-    title: "Paneer Butter Masala",
-    time: 45,
-    difficulty: "medium",
-    description: "Creamy paneer curry with rich flavor.",
-    category: "curry"
-  },
-  {
-    id: 5,
-    title: "Biryani",
-    time: 90,
-    difficulty: "hard",
-    description: "Traditional layered rice dish.",
-    category: "rice",
+{
+id:3,title:"Fruit Salad",time:15,difficulty:"easy",
+description:"Healthy mix",category:"salad",
+steps:["Cut fruits","Mix"],
+ingredients:["Apple","Banana"]
+},
 
-    steps: [
-  "Wash rice",
-  {
-    step: "Cook chicken",
-    substeps: ["Marinate chicken", "Fry onions", "Add spices"]
-  },
-  "Layer rice and chicken",
-  "Dum cooking"
+{
+id:4,title:"Paneer Masala",time:45,difficulty:"medium",
+description:"Creamy paneer",category:"curry",
+steps:["Cook gravy","Add paneer"],
+ingredients:["Paneer","Butter"]
+},
+
+{
+id:5,title:"Biryani",time:90,difficulty:"hard",
+description:"Layered rice dish",category:"rice",
+steps:[
+"Wash rice",
+{step:"Cook chicken",substeps:["Marinate","Fry onions"]},
+"Layer rice"
 ],
+ingredients:["Rice","Chicken"]
+},
 
-ingredients: ["Rice", "Chicken", "Spices", "Onions"]
+{
+id:6,title:"Caesar Salad",time:30,difficulty:"easy",
+description:"Classic salad",category:"salad",
+steps:["Mix","Serve"],
+ingredients:["Lettuce"]
+},
 
-  },
-  {
-    id: 6,
-    title: "Caesar Salad",
-    time: 30,
-    difficulty: "easy",
-    description: "Classic salad with dressing and croutons.",
-    category: "salad"
-  },
-  {
-    id: 7,
-    title: "Beef Steak",
-    time: 70,
-    difficulty: "hard",
-    description: "Juicy grilled steak recipe.",
-    category: "meat"
-  },
-  {
-    id: 8,
-    title: "Veg Fried Rice",
-    time: 35,
-    difficulty: "medium",
-    description: "Chinese style vegetable fried rice.",
-    category: "rice"
-  }
+{
+id:7,title:"Beef Steak",time:70,difficulty:"hard",
+description:"Grilled steak",category:"meat",
+steps:["Season","Grill"],
+ingredients:["Beef"]
+},
+
+{
+id:8,title:"Veg Fried Rice",time:35,difficulty:"medium",
+description:"Chinese style rice",category:"rice",
+steps:["Cook rice","Fry veggies"],
+ingredients:["Rice","Vegetables"]
+}
 ];
 
-// Select DOM Container
-const recipeContainer = document.querySelector("#recipe-container");
+/* ================= CARD HTML ================= */
 
-// Create Recipe Card Function
-const createRecipeCard = (recipe) => {
-  return `
-    <div class="recipe-card" data-id="${recipe.id}">
-      <h3>${recipe.title}</h3>
+const card = (r) => `
+<div class="recipe-card">
 
-      <div class="recipe-meta">
-        <span>⏱️ ${recipe.time} min</span>
-        <span class="difficulty ${recipe.difficulty}">
-          ${recipe.difficulty}
-        </span>
-      </div>
+<span class="favorite" data-id="${r.id}">
+${favorites.includes(r.id) ? "❤️" : "🤍"}
+</span>
 
-      <p>${recipe.description}</p>
+<h3>${r.title}</h3>
 
-      <button class="toggle-btn" data-action="steps">
-        Show Steps
-      </button>
+<div class="recipe-meta">
+<span>⏱ ${r.time} min</span>
+<span class="difficulty ${r.difficulty}">
+${r.difficulty}
+</span>
+</div>
 
-      <button class="toggle-btn" data-action="ingredients">
-        Show Ingredients
-      </button>
+<p>${r.description}</p>
 
-      <div class="recipe-details steps">
-        <ul>
-          ${renderSteps(recipe.steps || [])}
-        </ul>
-      </div>
+<button class="toggle-btn" data-type="steps">Steps</button>
+<button class="toggle-btn" data-type="ingredients">Ingredients</button>
 
-      <div class="recipe-details ingredients">
-        <ul>
-          ${(recipe.ingredients || []).map(i => `<li>${i}</li>`).join("")}
-        </ul>
-      </div>
+<div class="recipe-details steps">
+<ul>${renderSteps(r.steps)}</ul>
+</div>
 
-    </div>
-  `;
+<div class="recipe-details ingredients">
+<ul>
+${r.ingredients.map(i=>`<li>${i}</li>`).join("")}
+</ul>
+</div>
+
+</div>`;
+
+/* ================= FILTER / SORT ================= */
+
+const processRecipes = () => {
+
+let list = [...recipes];
+
+// difficulty filter
+if(currentFilter==="easy")
+list=list.filter(r=>r.difficulty==="easy");
+
+if(currentFilter==="medium")
+list=list.filter(r=>r.difficulty==="medium");
+
+if(currentFilter==="hard")
+list=list.filter(r=>r.difficulty==="hard");
+
+if(currentFilter==="quick")
+list=list.filter(r=>r.time<30);
+
+// search
+list=list.filter(r=>
+r.title.toLowerCase()
+.includes(searchQuery.toLowerCase())
+);
+
+// favorites filter
+if(showFavoritesOnly)
+list=list.filter(r=>favorites.includes(r.id));
+
+// sort
+if(currentSort==="name")
+list.sort((a,b)=>a.title.localeCompare(b.title));
+
+if(currentSort==="time")
+list.sort((a,b)=>a.time-b.time);
+
+return list;
 };
-const renderSteps = (steps) => {
 
-  return steps.map(step => {
+/* ================= RENDER ================= */
 
-    if (typeof step === "string") {
-      return `<li>${step}</li>`;
-    }
-
-    return `
-      <li>
-        ${step.step}
-        <ul>
-          ${renderSteps(step.substeps)}
-        </ul>
-      </li>
-    `;
-
-  }).join("");
+const render = () => {
+const list = processRecipes();
+container.innerHTML = list.map(card).join("");
+counter.textContent =
+`Showing ${list.length} of ${recipes.length} recipes`;
 };
 
+/* ================= EVENTS ================= */
 
-// Render Recipes Function
-
-const renderRecipes = (recipeList) => {
-  const recipeHTML = recipeList
-    .map(recipe => createRecipeCard(recipe))
-    .join("");
-
-  recipeContainer.innerHTML = recipeHTML;
+// Filters
+document.querySelectorAll(".filters button")
+.forEach(btn=>{
+btn.onclick=()=>{
+currentFilter=btn.dataset.filter;
+render();
 };
-
-// Initial Render
-
-// Filter Logic (PURE FUNCTION)
-const filterRecipes = (recipes, filter) => {
-  switch (filter) {
-    case "easy":
-      return recipes.filter(recipe => recipe.difficulty === "easy");
-
-    case "medium":
-      return recipes.filter(recipe => recipe.difficulty === "medium");
-
-    case "hard":
-      return recipes.filter(recipe => recipe.difficulty === "hard");
-
-    case "quick":
-      return recipes.filter(recipe => recipe.time < 30);
-
-    default:
-      return recipes;
-  }
-};
-// Sort Logic (PURE FUNCTION)
-const sortRecipes = (recipes, sortType) => {
-
-  const sorted = [...recipes]; // avoid mutation
-
-  if (sortType === "name") {
-    return sorted.sort((a, b) => a.title.localeCompare(b.title));
-  }
-
-  if (sortType === "time") {
-    return sorted.sort((a, b) => a.time - b.time);
-  }
-
-  return sorted;
-};
-// Central Display Update
-const updateDisplay = () => {
-
-  let updatedRecipes = filterRecipes(recipes, currentFilter);
-
-  updatedRecipes = sortRecipes(updatedRecipes, currentSort);
-
-  renderRecipes(updatedRecipes);
-};
-// Filter Buttons
-document.querySelectorAll(".filters button").forEach(button => {
-  button.addEventListener("click", () => {
-    currentFilter = button.dataset.filter;
-    updateDisplay();
-  });
 });
 
-// Sort Buttons
-document.querySelectorAll(".sorting button").forEach(button => {
-  button.addEventListener("click", () => {
-    currentSort = button.dataset.sort;
-    updateDisplay();
-  });
+// Sorting
+document.querySelectorAll(".sorting button")
+.forEach(btn=>{
+btn.onclick=()=>{
+currentSort=btn.dataset.sort;
+render();
+};
 });
 
-// Initial Load
-updateDisplay();
-document.addEventListener("click", (e) => {
+// Search
+document.querySelector("#search-input")
+.addEventListener("input",
+debounce(e=>{
+searchQuery=e.target.value;
+render();
+},300));
 
-  if (!e.target.classList.contains("toggle-btn")) return;
+// Favorites toggle
+document.querySelector("#favorites-filter")
+.onclick=()=>{
+showFavoritesOnly=!showFavoritesOnly;
+render();
+};
 
-  const card = e.target.closest(".recipe-card");
-  const action = e.target.dataset.action;
+// Card interactions
+document.addEventListener("click",e=>{
 
-  const section = card.querySelector(`.${action}`);
+// Expand/collapse
+if(e.target.classList.contains("toggle-btn")){
+const card=e.target.closest(".recipe-card");
+const section=card.querySelector(
+`.${e.target.dataset.type}`
+);
+section.style.display=
+section.style.display==="block"
+?"none":"block";
+}
 
-  section.style.display =
-    section.style.display === "block" ? "none" : "block";
+// Favorite click
+if(e.target.classList.contains("favorite")){
+const id=+e.target.dataset.id;
+
+favorites = favorites.includes(id)
+? favorites.filter(f=>f!==id)
+: [...favorites,id];
+
+localStorage.setItem(
+"favorites",
+JSON.stringify(favorites)
+);
+
+render();
+}
+
 });
+
+/* ================= START ================= */
+render();
+
 })();
-
-
-
